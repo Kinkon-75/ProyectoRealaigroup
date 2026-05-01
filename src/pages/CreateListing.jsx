@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from 'sonner';
 import { useLanguage } from '../components/LanguageContext';
+import LocationPickerMap from '@/components/map/LocationPickerMap';
 
 const categoryIcons = { real_estate: Building2, services: Briefcase, products: ShoppingBag, employment: Briefcase, rentals: Home, other: Tag };
 
@@ -27,7 +28,7 @@ export default function CreateListingPage() {
 
   const [formData, setFormData] = useState({
     listing_type: '', category: '', title: '', description: '',
-    postal_code: '', city: '', state: '', country: '',
+    postal_code: '', city: '', state: '', country: '', latitude: null, longitude: null,
     price: '', price_type: 'fixed', price_min: '', price_max: '',
     currency: 'USD', images: [], tags: [], status: 'active',
     owner_name: '', owner_phone: '', owner_email: ''
@@ -255,6 +256,21 @@ export default function CreateListingPage() {
                 <Label>{cl.state}</Label>
                 <Input value={formData.state} onChange={(e) => handleChange('state', e.target.value)} placeholder="Ex: California" />
               </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-slate-100">
+              <LocationPickerMap 
+                addressData={{
+                  city: formData.city,
+                  state: formData.state,
+                  postal_code: formData.postal_code,
+                  country: formData.country
+                }}
+                onLocationChange={(coords) => {
+                  handleChange('latitude', coords[0]);
+                  handleChange('longitude', coords[1]);
+                }}
+              />
             </div>
           </div>
         );

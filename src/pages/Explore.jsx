@@ -34,7 +34,7 @@ export default function ExplorePage() {
 
   const { data: listings = [], isLoading, error } = useQuery({
     queryKey: ['listings'],
-    queryFn: () => base44.entities.Listing.filter({ status: 'active' }),
+    queryFn: () => base44.entities.Listing.list(),
   });
 
   const filteredListings = useMemo(() => {
@@ -65,6 +65,7 @@ export default function ExplorePage() {
 
   const handleFilterReset = () => {
     setFilters({ search: '', type: 'all', country: 'all', postalCode: '', radius: 10, categories: [], priceMin: '', priceMax: '', sortBy: 'recent' });
+    window.history.pushState({}, '', window.location.pathname);
   };
 
   const offersCount = filteredListings.filter(l => l.listing_type === 'offer').length;

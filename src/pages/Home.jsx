@@ -25,13 +25,16 @@ export default function HomePage() {
 
   const { data: featuredListings = [], isLoading } = useQuery({
     queryKey: ['featuredListings'],
-    queryFn: () => base44.entities.Listing.filter({ status: 'active' }, '-created_date', 6),
+    queryFn: async () => {
+      const all = await base44.entities.Listing.list();
+      return all.slice(0, 6);
+    },
   });
 
   const { data: stats } = useQuery({
     queryKey: ['homeStats'],
     queryFn: async () => {
-      const listings = await base44.entities.Listing.filter({ status: 'active' });
+      const listings = await base44.entities.Listing.list();
       const offers = listings.filter(l => l.listing_type === 'offer');
       const demands = listings.filter(l => l.listing_type === 'demand');
       return { total: listings.length, offers: offers.length, demands: demands.length };
