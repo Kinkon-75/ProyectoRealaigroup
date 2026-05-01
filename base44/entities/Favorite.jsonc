@@ -1,0 +1,27 @@
+{
+  "name": "Favorite",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario que guard\u00f3 el favorito"
+    },
+    "listing_id": {
+      "type": "string",
+      "description": "ID del listado marcado como favorito"
+    },
+    "listing_title": {
+      "type": "string"
+    },
+    "listing_type": {
+      "type": "string"
+    },
+    "listing_category": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_email",
+    "listing_id"
+  ]
+}
