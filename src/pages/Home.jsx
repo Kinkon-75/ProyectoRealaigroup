@@ -9,7 +9,7 @@ import {
   Search, MapPin, TrendingUp, ArrowRight, Plus,
   Building2, Briefcase, ShoppingBag, Home,
   Zap, Shield, Globe, ChevronRight,
-  Star, Target
+  Star, Target, Users
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -17,10 +17,13 @@ import { motion } from 'framer-motion';
 import ListingCard from '../components/listings/ListingCard';
 import ListingMap from '../components/map/ListingMap';
 import { useLanguage } from '../components/LanguageContext';
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchPostalCode, setSearchPostalCode] = useState('');
+  const [searchType, setSearchType] = useState('offer');
+  const [searchCategory, setSearchCategory] = useState('all');
   const { t } = useLanguage();
 
   const { data: featuredListings = [], isLoading } = useQuery({
@@ -45,8 +48,18 @@ export default function HomePage() {
     const params = new URLSearchParams();
     if (searchQuery) params.set('search', searchQuery);
     if (searchPostalCode) params.set('postalCode', searchPostalCode);
+    if (searchType) params.set('listingType', searchType);
+    if (searchCategory && searchCategory !== 'all') params.set('categories', searchCategory);
     window.location.href = createPageUrl(`Explore?${params.toString()}`);
   };
+
+  const searchCategories = [
+    { id: 'all', label: t.home.allCategories || 'Todos', icon: Search },
+    { id: 'real_estate', label: t.home.realEstate, icon: Building2 },
+    { id: 'services', label: t.home.services, icon: Briefcase },
+    { id: 'products', label: t.home.products, icon: ShoppingBag },
+    { id: 'employment', label: t.home.employment || 'Empleo', icon: Users },
+  ];
 
   const categories = [
     { id: 'real_estate', label: t.home.realEstate, icon: Building2, image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80' },
@@ -93,8 +106,47 @@ export default function HomePage() {
             </p>
 
             {/* Search Box */}
-            <div className="max-w-3xl mx-auto">
-              <Card className="p-2 shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+            <div className="max-w-4xl mx-auto">
+              <Card className="p-4 shadow-2xl border-0 bg-white/95 backdrop-blur-sm">
+                {/* Search Type Tabs */}
+                <div className="flex justify-center mb-4">
+                  <Tabs value={searchType} onValueChange={setSearchType} className="w-auto">
+                    <TabsList className="bg-slate-100 p-1">
+                      <TabsTrigger 
+                        value="offer" 
+                        className="px-6 data-[state=active]:bg-teal-600 data-[state=active]:text-white"
+                      >
+                        {t.home.searchOffers || 'Buscar Ofertas'}
+                      </TabsTrigger>
+                      <TabsTrigger 
+                        value="demand" 
+                        className="px-6 data-[state=active]:bg-purple-600 data-[state=active]:text-white"
+                      >
+                        {t.home.searchDemands || 'Buscar Demandas'}
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </div>
+
+                {/* Category Pills */}
+                <div className="flex flex-wrap justify-center gap-2 mb-4">
+                  {searchCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => setSearchCategory(cat.id)}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                        searchCategory === cat.id
+                          ? 'bg-slate-800 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      <cat.icon className="w-4 h-4" />
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Search Inputs */}
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -118,7 +170,11 @@ export default function HomePage() {
                   </div>
                   <Button 
                     onClick={handleSearch}
-                    className="h-12 px-8 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold shadow-lg"
+                    className={`h-12 px-8 font-semibold shadow-lg ${
+                      searchType === 'offer'
+                        ? 'bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700'
+                        : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700'
+                    } text-white`}
                   >
                     {t.home.search}
                     <Search className="w-4 h-4 ml-2" />
@@ -238,15 +294,15 @@ export default function HomePage() {
               ))}
               {/* CTA card al final */}
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                <Link to={createPageUrl('Pricing')}>
+                <Link to={createPageUrl('CreateListing')}>
                   <Card className="h-full border-2 border-dashed border-teal-400 bg-gradient-to-br from-teal-50 to-slate-50 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-center items-center text-center p-8 min-h-[280px]">
                     <div className="w-16 h-16 rounded-full bg-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                       <Plus className="w-8 h-8 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-slate-800 mb-2">¡Anuncia aquí tu propiedad o servicio!</h3>
-                    <p className="text-slate-500 text-sm mb-4">Llega a miles de clientes en El Salvador, España, USA e Italia</p>
+                    <p className="text-slate-500 text-sm mb-4">Solo $1 USD/mes de membresía</p>
                     <span className="inline-flex items-center gap-2 bg-teal-600 text-white px-5 py-2 rounded-full font-semibold text-sm group-hover:bg-teal-700 transition-colors">
-                      Ver planes y publicar <ArrowRight className="w-4 h-4" />
+                      Publicar ahora <ArrowRight className="w-4 h-4" />
                     </span>
                   </Card>
                 </Link>
@@ -256,15 +312,15 @@ export default function HomePage() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}>
-                  <Link to={createPageUrl('Pricing')}>
+                  <Link to={createPageUrl('CreateListing')}>
                     <Card className="border-2 border-dashed border-teal-400 bg-gradient-to-br from-teal-50 to-slate-50 hover:shadow-xl transition-all cursor-pointer group flex flex-col justify-center items-center text-center p-8 min-h-[280px]">
                       <div className="w-16 h-16 rounded-full bg-teal-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                         <Plus className="w-8 h-8 text-white" />
                       </div>
                       <h3 className="text-xl font-bold text-slate-800 mb-2">¡Anuncia aquí tu propiedad o servicio!</h3>
-                      <p className="text-slate-500 text-sm mb-4">Llega a miles de clientes en El Salvador, España, USA e Italia</p>
+                      <p className="text-slate-500 text-sm mb-4">Solo $1 USD/mes de membresía</p>
                       <span className="inline-flex items-center gap-2 bg-teal-600 text-white px-5 py-2 rounded-full font-semibold text-sm group-hover:bg-teal-700 transition-colors">
-                        Ver planes y publicar <ArrowRight className="w-4 h-4" />
+                        Publicar ahora <ArrowRight className="w-4 h-4" />
                       </span>
                     </Card>
                   </Link>
